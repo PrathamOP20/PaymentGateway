@@ -1,0 +1,109 @@
+syntax= "proto3";
+
+option go_package="./clientgate";
+
+enum ErrorCodeClient{
+    ERROR_OK=0;
+    ERROR_USER_ALREADY_EXISTS=1;
+    ERROR_USER_DOES_NOT_EXIST=2;
+    ERROR_INSUFFICIENT_BALANCE=3;
+    ERROR_INVALID_TOKEN=4;
+    ERROR_INVALID_ACCOUNT=5;
+    ERROR_NO_SUCH_BANK_EXISTS=6;
+    ERROR_TRANSACTION_ALREADY_COMPLETED=7;
+    ERROR_CONNECTION_INACTIVE=8;
+}
+
+
+message RegisterUser{
+    string Name=1;
+    int64 BankAccountNo=2;
+    string BankName=3;
+    string UserName=4;
+    string Password=5;
+    int64 RequestID=6;
+
+}
+
+message RegisterReplyUser{
+    string Token=1;
+    ErrorCodeClient errCode=2;
+    string Response=3;
+    bool IsNotPanic=4;
+}
+message LoginUser{
+    string username=1;
+    string password=2;
+    int64 RequestID=3;
+   
+}
+message Check{
+    bool Checker=1; 
+}
+
+message ReplyLoginUser{
+    ErrorCodeClient errCode=1;
+    string Token=2;
+    int64 TransactionID=3;
+    string Response=4;
+}
+message RequestDeposit{
+    int64 Amount=1;
+    int64 SenderAccountNo=2;
+    string SenderBankName=3;
+    int64 ReceiverAccountNo=4;
+    string ReceiverBankName=5;
+    string Token=6;
+    int64 TransactionID=7;
+}
+
+message RequestWithdraw{
+    int64 Amount=1;
+    int64 AccountNo=2;
+    string BankName=3;
+    string Token=4;
+    int64 TransactionID=5;
+}
+
+message RequestBalance{
+    int64 AccountNo=1;
+    string BankName=2;
+    string Token=3;
+    int64 TransactionID=4;
+}
+
+message ReplyBalance{
+    int64 Balance=1;
+    ErrorCodeClient errCode=2;
+    string Response=3;
+    bool IsNotPanic=4;
+}
+
+
+message ReplyDeposit{
+    string Response=1;
+    ErrorCodeClient ErrCode=2;
+    bool IsNotPanic=3;
+}
+
+message ReplyWithdraw{
+    string Response=1;
+    ErrorCodeClient errCode=2;
+    bool IsNotPanic=3;
+
+}
+
+
+
+service PaymentGateway{
+    rpc RegisterNewUser(RegisterUser) returns (RegisterReplyUser);
+    rpc Deposit(RequestDeposit) returns (ReplyDeposit);
+    rpc Withdraw(RequestWithdraw) returns (ReplyWithdraw);
+    rpc Balance(RequestBalance) returns (ReplyBalance);
+    rpc Login(LoginUser) returns (ReplyLoginUser);
+    rpc CheckConnection(Check) returns (Check);
+}
+// just store the username password and token for the gateway server 
+// forward the request to the respective bank so that the bank can append, search and perform other operation and also report issues to the gateway server (useful to demonstrate 2PC).
+// unique request ID for each deposit and withdrawal request for the client for idempontency
+// flwo for deposit send to each bank server aand then wait for response for each and then send commit byu changing the commit vairable if all have voted to do so

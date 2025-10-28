@@ -1,0 +1,73 @@
+syntax="proto3";
+
+option go_package="./bank_gateway";
+
+enum ErrorCodeBankServer{
+    ERROR_OK_BANK=0;
+    ERROR_USER_ALREADY_EXISTS_BANK=1;
+    ERROR_USER_DOES_NOT_EXIST_BANK=2;
+    ERROR_INSUFFICIENT_BALANCE_BANK=3;
+    ERROR_INVALID_TOKEN_BANK=4;
+    ERROR_INVALID_ACCOUNT_BANK=5;
+    ERROR_ABORT_BANK=6;
+}
+
+
+message RegisterUserWithBank{
+    string Name=1;
+    int64 BankAccountNo=2;
+    string BankName=3;
+    string Token=4;
+    // Account No unique for a given bank
+}
+
+message ReplyRegisterUserWithBank{
+    ErrorCodeBankServer errCode=1;
+
+}
+
+message DepositWithBank{
+    int64 Amount=1;
+    int64 AccountNo=2;
+    string BankName=3;
+    string Token=4;
+    string AccountType=5;
+    string TransactionType=6;
+    bool Commit=7;
+}
+
+message ReplyDepositWithBank{
+    ErrorCodeBankServer errCode=1; // serve as vote
+
+}
+
+message BalanceWithBank{
+    int64 AccountNo=1;
+    string BankName=2;
+    string Token=3;
+
+}
+
+message ReplyBalanceWithBank{
+    int64 Balance=1;
+    ErrorCodeBankServer errCode=2;
+}
+message WithdrawWithBank{
+    int64 Amount=1;
+    int64 AccountNo=2;
+    string Token=3;
+    string BankName=4;
+
+
+}
+message ReplyWithdrawWithBank{
+    ErrorCodeBankServer errCode=1;
+}
+
+
+service BankAndGateway{
+    rpc RegisterUserBank(RegisterUserWithBank) returns (ReplyRegisterUserWithBank);
+    rpc DepositBank(DepositWithBank) returns (ReplyDepositWithBank);
+    rpc WithdrawFromBank(WithdrawWithBank) returns (ReplyWithdrawWithBank);
+    rpc BalanceCheckBank(BalanceWithBank) returns (ReplyBalanceWithBank);
+}
